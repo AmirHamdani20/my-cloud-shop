@@ -17,6 +17,10 @@ if (!empty($_SESSION['user_id'])) {
 $notice = '';
 $noticeType = 'error';
 $email = '';
+if (!empty($_SESSION['oauth_error'])) {
+    $notice = (string) $_SESSION['oauth_error'];
+    unset($_SESSION['oauth_error']);
+}
 if (($_GET['registered'] ?? '') === '1') {
     $notice = 'Your account is ready. Sign in to continue.';
     $noticeType = 'success';
@@ -97,6 +101,22 @@ require_once __DIR__ . '/header.php';
             <?= e($notice) ?>
         </div>
     <?php endif; ?>
+
+    <a href="google-oauth.php?redirect=<?= urlencode($redirectTo) ?>" class="mb-5 flex w-full items-center justify-center gap-3 rounded-xl border border-slate-300 bg-white px-5 py-3.5 font-bold text-slate-700 shadow-sm transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-indigo-100">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M21.35 12.23c0-.71-.06-1.39-.18-2.04H12v3.86h5.24a4.48 4.48 0 0 1-1.94 2.94v2.53h3.14c1.84-1.69 2.91-4.18 2.91-7.29Z"/>
+            <path fill="#34A853" d="M12 21.5c2.62 0 4.82-.87 6.44-2.36l-3.14-2.53c-.87.58-1.98.92-3.3.92-2.53 0-4.68-1.71-5.44-4.01H3.31v2.61A9.5 9.5 0 0 0 12 21.5Z"/>
+            <path fill="#FBBC05" d="M6.56 13.52A5.72 5.72 0 0 1 6.26 12c0-.53.1-1.04.3-1.52V7.87H3.31A9.5 9.5 0 0 0 2.5 12c0 1.54.37 3 .81 4.13l3.25-2.61Z"/>
+            <path fill="#EA4335" d="M12 6.47c1.43 0 2.71.49 3.72 1.46l2.79-2.79A9.14 9.14 0 0 0 12 2.5a9.5 9.5 0 0 0-8.69 5.37l3.25 2.61C7.32 8.18 9.47 6.47 12 6.47Z"/>
+        </svg>
+        Continue with Google
+    </a>
+
+    <div class="mb-5 flex items-center gap-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
+        <span class="h-px flex-1 bg-slate-200"></span>
+        or
+        <span class="h-px flex-1 bg-slate-200"></span>
+    </div>
 
     <form action="login.php" method="post" class="space-y-5">
         <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_token']) ?>">
