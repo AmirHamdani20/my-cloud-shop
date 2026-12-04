@@ -135,6 +135,28 @@ if (!$databaseError && $_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             $pdo->commit();
+
+            // --- Azure Serverless Function Call ---
+$azureFunctionUrl = 'https://cloudcart-receipt-service-ahgthgcbhrbabzfp.italynorth-01.azurewebsites.net/api/ProcessOrderReceipt';
+
+$receiptPayload = [
+    'order_id'     => $orderId, // Use your existing order ID variable here
+    'user_email'   => $_SESSION['user_email'] ?? 'customer@cloudcart.local',
+    'total_amount' => $cartTotal ?? 0.00, // Use your total price variable
+    'items_count'  => isset($_SESSION['cart']) ? count($_SESSION['cart']) : 1
+];
+
+$ch = curl_init($azureFunctionUrl);
+curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+curl_setopt($ch, CURLOPT_POST, true);
+curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($receiptPayload));
+curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
+curl_setopt($ch, CURLOPT_TIMEOUT, 3); // 3-second non-blocking timeout
+
+$functionResponse = curl_exec($ch);
+curl_close($ch);
+// --------------------------------------
+
             $_SESSION['cart'] = [];
             $_SESSION['last_order_id'] = $orderId;
             header('Location: order-success.php?id=' . $orderId);
